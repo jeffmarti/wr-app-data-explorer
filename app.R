@@ -70,17 +70,23 @@ timeliness_data <- tryCatch({
   
   raw <- read.csv(url(url), stringsAsFactors = FALSE)
   
+  # Ecology renamed these permit types in the 2025 data release.
+  # Map every known spelling (old and new) to one display label.
+  permit_name_map <- c(
+    "Water Right, New"               = "New Application",     # 2024 and earlier
+    "New Water Right"                = "New Application",     # 2025+
+    "Water Right Change"             = "Change Application",  # 2024 and earlier
+    "Water Right Change or Transfer" = "Change Application"   # 2025+
+  )
+
   raw %>%
     filter(
-      agency    == "Ecology (ECY)",
-      permit_name %in% c("Water Right, New", "Water Right Change")
+      agency      == "Ecology (ECY)",
+      permit_name %in% names(permit_name_map)
     ) %>%
     mutate(
-      # clean up permit name for display
-      permit_label = recode(permit_name,
-                            "Water Right, New"    = "New Application",
-                            "Water Right Change"  = "Change Application"
-      ),
+      # clean up permit name for display (handles old + new names)
+      permit_label = unname(permit_name_map[permit_name]),
       # convert days to years + remainder days
       rtc_avg_yrs  = floor(receipt_to_complete_average  / 365.25),
       rtc_avg_days = round(receipt_to_complete_average  %% 365.25),
