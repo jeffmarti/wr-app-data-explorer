@@ -724,6 +724,11 @@ server <- function(input, output, session) {
             "processing time for completed applications, indicating that Ecology ",
             "processes applications based on factors beyond filing date — such as ",
             "applicant preparedness and availability of mitigation."
+          ),
+          tags$br(),
+          paste0(
+            "Averages reflect only applications decided that year and can swing ",
+            "widely depending on which part of the backlog was processed."
           )
         )
       )
